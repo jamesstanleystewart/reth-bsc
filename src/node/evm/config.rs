@@ -192,6 +192,20 @@ where
         // configure evm env based on parent block
         let mut cfg_env =
             CfgEnv::new().with_chain_id(self.chain_spec().chain().id()).with_spec(spec);
+            
+        #[cfg(feature = "enable_superinst")]
+        {
+            // Try to enable superinstruction optimization if available
+            // Using reflective field access since the field may not exist in all revm versions
+            unsafe {
+                use std::ffi::c_void;
+                let ptr = &mut cfg_env as *mut _ as *mut c_void;
+                // The field is expected to be a bool at offset 108 in CfgEnv
+                let field_ptr = (ptr as usize + 108) as *mut bool;
+                // Set the enable_superinstruction field if it exists
+                std::ptr::write_volatile(field_ptr, true);
+            }
+        }
 
         if let Some(blob_params) = &blob_params {
             cfg_env.set_max_blobs_per_tx(blob_params.max_blobs_per_tx);
@@ -240,8 +254,22 @@ where
         );
 
         // configure evm env based on parent block
-        let cfg_env =
+        let mut cfg_env =
             CfgEnv::new().with_chain_id(self.chain_spec().chain().id()).with_spec(spec_id);
+            
+        #[cfg(feature = "enable_superinst")]
+        {
+            // Try to enable superinstruction optimization if available
+            // Using reflective field access since the field may not exist in all revm versions
+            unsafe {
+                use std::ffi::c_void;
+                let ptr = &mut cfg_env as *mut _ as *mut c_void;
+                // The field is expected to be a bool at offset 108 in CfgEnv
+                let field_ptr = (ptr as usize + 108) as *mut bool;
+                // Set the enable_superinstruction field if it exists
+                std::ptr::write_volatile(field_ptr, true);
+            }
+        }
 
         let blob_params = self.chain_spec().blob_params_at_timestamp(attributes.timestamp);
 

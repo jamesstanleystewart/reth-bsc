@@ -195,16 +195,8 @@ where
             
         #[cfg(feature = "enable_superinst")]
         {
-            // Try to enable superinstruction optimization if available
-            // Using reflective field access since the field may not exist in all revm versions
-            unsafe {
-                use std::ffi::c_void;
-                let ptr = &mut cfg_env as *mut _ as *mut c_void;
-                // The field is expected to be a bool at offset 108 in CfgEnv
-                let field_ptr = (ptr as usize + 108) as *mut bool;
-                // Set the enable_superinstruction field if it exists
-                std::ptr::write_volatile(field_ptr, true);
-            }
+            // Enable superinstruction optimization
+            cfg_env = cfg_env.with_superinstruction(true);
         }
 
         if let Some(blob_params) = &blob_params {
@@ -259,16 +251,8 @@ where
             
         #[cfg(feature = "enable_superinst")]
         {
-            // Try to enable superinstruction optimization if available
-            // Using reflective field access since the field may not exist in all revm versions
-            unsafe {
-                use std::ffi::c_void;
-                let ptr = &mut cfg_env as *mut _ as *mut c_void;
-                // The field is expected to be a bool at offset 108 in CfgEnv
-                let field_ptr = (ptr as usize + 108) as *mut bool;
-                // Set the enable_superinstruction field if it exists
-                std::ptr::write_volatile(field_ptr, true);
-            }
+            // Enable superinstruction optimization
+            cfg_env = cfg_env.with_superinstruction(true);
         }
 
         let blob_params = self.chain_spec().blob_params_at_timestamp(attributes.timestamp);

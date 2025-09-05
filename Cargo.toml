@@ -46,7 +46,7 @@ reth-rpc-engine-api = { git = "https://github.com/bnb-chain/reth.git", branch = 
 reth-tracing = { git = "https://github.com/bnb-chain/reth.git", branch = "si_test" }
 reth-trie-common = { git = "https://github.com/bnb-chain/reth.git", branch = "si_test" }
 reth-trie-db = { git = "https://github.com/bnb-chain/reth.git", branch = "si_test" }
-revm = "28.0.1"
+revm = { git = "https://github.com/bnb-chain/revm.git", branch = "si_test" }
 
 # alloy dependencies
 alloy-evm = "0.18.2"
@@ -128,6 +128,7 @@ dev = [
     "revm/dev",
 ]
 
+# Enable superinstruction optimization for better EVM performance
 enable_superinst = []
 
 asm-keccak = [
@@ -165,6 +166,19 @@ client = [
     "reth-rpc-eth-api/client",
 ]
 
+[patch.crates-io]
+revm = { git = "https://github.com/bnb-chain/revm.git", branch = "si_test" }
+revm-bytecode = { git = "https://github.com/bnb-chain/revm.git", branch = "si_test" }
+revm-context = { git = "https://github.com/bnb-chain/revm.git", branch = "si_test" }
+revm-context-interface = { git = "https://github.com/bnb-chain/revm.git", branch = "si_test" }
+revm-database = { git = "https://github.com/bnb-chain/revm.git", branch = "si_test" }
+revm-database-interface = { git = "https://github.com/bnb-chain/revm.git", branch = "si_test" }
+revm-handler = { git = "https://github.com/bnb-chain/revm.git", branch = "si_test" }
+revm-interpreter = { git = "https://github.com/bnb-chain/revm.git", branch = "si_test" }
+revm-precompile = { git = "https://github.com/bnb-chain/revm.git", branch = "si_test" }
+revm-primitives = { git = "https://github.com/bnb-chain/revm.git", branch = "si_test" }
+revm-state = { git = "https://github.com/bnb-chain/revm.git", branch = "si_test" }
+
 # Use the `--profile profiling` flag to show symbols in release mode.
 # e.g. `cargo build --profile profiling`
 [profile.profiling]
@@ -187,4 +201,3 @@ codegen-units = 1
 
 [dev-dependencies]
 uuid = { version = "1", features = ["v4"] }
-

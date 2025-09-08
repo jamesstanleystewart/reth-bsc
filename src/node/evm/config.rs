@@ -246,7 +246,8 @@ where
         );
 
         // configure evm env based on parent block
-        let cfg_env =
+        #[allow(unused_mut)]
+        let mut cfg_env =
             CfgEnv::new().with_chain_id(self.chain_spec().chain().id()).with_spec(spec_id);
             
         #[cfg(feature = "enable_superinst")]

@@ -321,13 +321,26 @@ where
 
         let gas_used = result.gas_used();
         self.gas_used += gas_used;
-        self.receipts.push(self.receipt_builder.build_receipt(ReceiptBuilderCtx {
+        let receipt = self.receipt_builder.build_receipt(ReceiptBuilderCtx {
             tx: &tx_ref,
             evm: &self.evm,
             result,
             state: &state,
             cumulative_gas_used: self.gas_used,
-        }));
+        });
+        
+        // 如果当前块高是90，打印交易收据
+        if self.evm.block().number.to::<u64>() == 90 {
+            tracing::warn!(
+                "区块90交易收据 - TX Hash: {:?}, To: {:?}, Gas Used: {:?}, Cumulative Gas: {:?}",
+                tx_hash,
+                tx_ref.to(),
+                gas_used,
+                self.gas_used
+            );
+        }
+        
+        self.receipts.push(receipt);
         self.evm.db_mut().commit(state);
 
         self.hertz_patch_manager.patch_after_tx(&tx_ref, self.evm.db_mut())?;

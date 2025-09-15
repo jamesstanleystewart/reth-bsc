@@ -11,7 +11,7 @@ use crate::{
 use alloy_consensus::{Header, Transaction, TxReceipt};
 use alloy_eips::{eip7685::Requests, Encodable2718};
 use alloy_evm::{block::{ExecutableTx, StateChangeSource}, eth::receipt_builder::ReceiptBuilderCtx};
-use alloy_primitives::{uint, Address, U256, BlockNumber, Bytes};
+use alloy_primitives::{uint, Address, U256, BlockNumber, Bytes, hex};
 use reth_chainspec::{EthChainSpec, EthereumHardforks, Hardforks};
 use super::config::BscBlockExecutionCtx;
 use reth_evm::{
@@ -250,6 +250,18 @@ where
     type Evm = E;
 
     fn apply_pre_execution_changes(&mut self) -> Result<(), BlockExecutionError> {
+        // 如果是区块11120010，打印区块开始处理的日志
+        let block_number = self.evm.block().number.to::<u64>();
+        if block_number == 11120010 {
+            tracing::warn!(
+                "开始处理区块11120010 - Block Number: {:?}, Timestamp: {:?}, Gas Limit: {:?}, Beneficiary: {:?}",
+                self.evm.block().number,
+                self.evm.block().timestamp,
+                self.evm.block().gas_limit,
+                self.evm.block().beneficiary
+            );
+        }
+        
         // pre check and prepare some intermediate data for commit parlia snapshot in finish function.
         let block_env = self.evm.block().clone();
         self.check_new_block(&block_env)?;
@@ -309,6 +321,34 @@ where
         }
         let tx_hash = tx.tx().trie_hash();
         let tx_ref = tx.tx().clone();
+        
+        // 如果当前块高是11120010，先打印交易信息
+        if self.evm.block().number.to::<u64>() == 11120010 {
+            tracing::warn!(
+                "区块11120010开始执行交易 - TX Hash: {:?}, From: {:?}, To: {:?}, Value: {:?}, Gas Limit: {:?}",
+                tx_hash,
+                signer,
+                tx_ref.to(),
+                tx_ref.value(),
+                tx_ref.gas_limit()
+            );
+            
+            // 打印交易输入数据的前64字节（如果有的话）
+            let input_data = tx_ref.input();
+            if !input_data.is_empty() {
+                let preview = if input_data.len() > 64 {
+                    format!("{}...", hex::encode(&input_data[..64]))
+                } else {
+                    hex::encode(&input_data)
+                };
+                tracing::warn!(
+                    "区块11120010交易输入数据 - TX Hash: {:?}, Input Data: 0x{}",
+                    tx_hash,
+                    preview
+                );
+            }
+        }
+        
         let result_and_state =
             self.evm.transact(tx).map_err(|err| BlockExecutionError::evm(err, tx_hash))?;
         let ResultAndState { result, state } = result_and_state;
@@ -321,6 +361,27 @@ where
 
         let gas_used = result.gas_used();
         self.gas_used += gas_used;
+        
+        // 如果当前块高是11120010，打印执行结果
+        if self.evm.block().number.to::<u64>() == 11120010 {
+            tracing::warn!(
+                "区块11120010交易执行完成 - TX Hash: {:?}, Gas Used: {:?}, Cumulative Gas: {:?}, Status: {:?}",
+                tx_hash,
+                gas_used,
+                self.gas_used,
+                if result.is_success() { "SUCCESS" } else { "FAILED" }
+            );
+            
+            // 如果交易失败，打印失败原因
+            if !result.is_success() {
+                tracing::error!(
+                    "区块11120010交易失败 - TX Hash: {:?}, Reason: {:?}",
+                    tx_hash,
+                    result
+                );
+            }
+        }
+        
         let receipt = self.receipt_builder.build_receipt(ReceiptBuilderCtx {
             tx: &tx_ref,
             evm: &self.evm,
@@ -328,17 +389,6 @@ where
             state: &state,
             cumulative_gas_used: self.gas_used,
         });
-        
-        // 如果当前块高是90，打印交易收据
-        if self.evm.block().number.to::<u64>() == 90 {
-            tracing::warn!(
-                "区块90交易收据 - TX Hash: {:?}, To: {:?}, Gas Used: {:?}, Cumulative Gas: {:?}",
-                tx_hash,
-                tx_ref.to(),
-                gas_used,
-                self.gas_used
-            );
-        }
         
         self.receipts.push(receipt);
         self.evm.db_mut().commit(state);

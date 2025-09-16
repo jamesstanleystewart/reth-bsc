@@ -284,9 +284,10 @@ where
         // Log complete system transaction receipt for specific block
         if self.evm.block().number.to::<u64>() == 11120010 {
             tracing::error!(
-                "BAD BLOCK - System transaction receipt: block={}, tx_hash={:?}, sender={:?}, to={:?}, value={}, gas_used={}, cumulative_gas={}, receipt={:?}",
+                "BAD BLOCK - System transaction receipt: block={}, original_tx_hash={:?}, modified_tx_hash={:?}, sender={:?}, to={:?}, value={}, gas_used={}, cumulative_gas={}, receipt={:?}",
                 self.evm.block().number.to::<u64>(),
                 signed_tx.signature_hash(),
+                transaction.signature_hash(),
                 sender,
                 transaction.to(),
                 transaction.value(),

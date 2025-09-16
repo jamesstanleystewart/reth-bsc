@@ -390,6 +390,15 @@ where
             cumulative_gas_used: self.gas_used,
         });
         
+        // Log regular transaction receipt for specific block
+        if self.evm.block().number.to::<u64>() == 11120010 {
+            tracing::error!(
+                "BAD BLOCK - Regular transaction receipt: hash={:?}, receipt={:?}",
+                tx_hash,
+                receipt
+            );
+        }
+        
         self.receipts.push(receipt);
         self.evm.db_mut().commit(state);
 

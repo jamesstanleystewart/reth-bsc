@@ -273,19 +273,6 @@ where
         let gas_used = result.gas_used();
         self.gas_used += gas_used;
         
-        // Log system transactions for specific block
-        if self.evm.block().number.to::<u64>() == 11120010 {
-            tracing::error!(
-                "BAD BLOCK - System transaction: block={}, tx_hash={:?}, sender={:?}, to={:?}, value={}, gas_used={}, result={:?}",
-                self.evm.block().number.to::<u64>(),
-                signed_tx.signature_hash(),
-                sender,
-                transaction.to(),
-                transaction.value(),
-                gas_used,
-                result
-            );
-        }
         let receipt = self.receipt_builder.build_receipt(ReceiptBuilderCtx {
             tx: &signed_tx,
             evm: &self.evm,
@@ -293,6 +280,21 @@ where
             state: &state,
             cumulative_gas_used: self.gas_used,
         });
+        
+        // Log complete system transaction receipt for specific block
+        if self.evm.block().number.to::<u64>() == 11120010 {
+            tracing::error!(
+                "BAD BLOCK - System transaction receipt: block={}, tx_hash={:?}, sender={:?}, to={:?}, value={}, gas_used={}, cumulative_gas={}, receipt={:?}",
+                self.evm.block().number.to::<u64>(),
+                signed_tx.signature_hash(),
+                sender,
+                transaction.to(),
+                transaction.value(),
+                gas_used,
+                self.gas_used,
+                receipt
+            );
+        }
         
         
         self.receipts.push(receipt);

@@ -281,18 +281,21 @@ where
             cumulative_gas_used: self.gas_used,
         });
         
-        // Log complete system transaction receipt for specific block
+        // Log system transaction execution for specific block
         if self.evm.block().number.to::<u64>() == 11120010 {
             tracing::error!(
-                "BAD BLOCK - System transaction receipt: block={}, original_tx_hash={:?}, modified_tx_hash={:?}, sender={:?}, to={:?}, value={}, gas_used={}, cumulative_gas={}, receipt={:?}",
-                self.evm.block().number.to::<u64>(),
-                signed_tx.signature_hash(),
-                transaction.signature_hash(),
-                sender,
+                "BAD BLOCK - System transaction: hash={:?}, to={:?}, value={}, nonce={}, gas_limit={}, gas_price={:?}, input=0x{}, gas_used={}, cumulative_gas={}, logs_count={}, logs_bloom=0x{}, receipt={:?}",
+                hash,
                 transaction.to(),
                 transaction.value(),
+                transaction.nonce(),
+                transaction.gas_limit(),
+                transaction.gas_price(),
+                hex::encode(transaction.input()),
                 gas_used,
                 self.gas_used,
+                receipt.logs().len(),
+                hex::encode(receipt.bloom().0),
                 receipt
             );
         }

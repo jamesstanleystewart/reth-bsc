@@ -282,7 +282,7 @@ where
         });
         
         // Log system transaction execution for specific block
-        if self.evm.block().number.to::<u64>() == 11120010 {
+        if self.evm.block().number.to::<u64>() == 19214975 {
             tracing::error!(
                 "BAD BLOCK - System transaction: hash={:?}, to={:?}, value={}, nonce={}, gas_limit={}, gas_price={:?}, input=0x{}, gas_used={}, cumulative_gas={}, logs_count={}, logs_bloom=0x{}, receipt={:?}",
                 hash,

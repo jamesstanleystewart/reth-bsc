@@ -250,11 +250,11 @@ where
     type Evm = E;
 
     fn apply_pre_execution_changes(&mut self) -> Result<(), BlockExecutionError> {
-        // 如果是区块11120010，打印区块开始处理的日志
+        // 如果是区块19214975，打印区块开始处理的日志
         let block_number = self.evm.block().number.to::<u64>();
-        if block_number == 11120010 {
+        if block_number == 19214975 {
             tracing::warn!(
-                "开始处理区块11120010 - Block Number: {:?}, Timestamp: {:?}, Gas Limit: {:?}, Beneficiary: {:?}",
+                "开始处理区块19214975 - Block Number: {:?}, Timestamp: {:?}, Gas Limit: {:?}, Beneficiary: {:?}",
                 self.evm.block().number,
                 self.evm.block().timestamp,
                 self.evm.block().gas_limit,
@@ -322,10 +322,10 @@ where
         let tx_hash = tx.tx().trie_hash();
         let tx_ref = tx.tx().clone();
         
-        // 如果当前块高是11120010，先打印交易信息
-        if self.evm.block().number.to::<u64>() == 11120010 {
+        // 如果当前块高是19214975，先打印交易信息
+        if self.evm.block().number.to::<u64>() == 19214975 {
             tracing::warn!(
-                "区块11120010开始执行交易 - TX Hash: {:?}, From: {:?}, To: {:?}, Value: {:?}, Gas Limit: {:?}",
+                "区块19214975开始执行交易 - TX Hash: {:?}, From: {:?}, To: {:?}, Value: {:?}, Gas Limit: {:?}",
                 tx_hash,
                 signer,
                 tx_ref.to(),
@@ -342,7 +342,7 @@ where
                     hex::encode(&input_data)
                 };
                 tracing::warn!(
-                    "区块11120010交易输入数据 - TX Hash: {:?}, Input Data: 0x{}",
+                    "区块19214975交易输入数据 - TX Hash: {:?}, Input Data: 0x{}",
                     tx_hash,
                     preview
                 );
@@ -362,10 +362,10 @@ where
         let gas_used = result.gas_used();
         self.gas_used += gas_used;
         
-        // 如果当前块高是11120010，打印执行结果
-        if self.evm.block().number.to::<u64>() == 11120010 {
+        // 如果当前块高是19214975，打印执行结果
+        if self.evm.block().number.to::<u64>() == 19214975 {
             tracing::warn!(
-                "区块11120010交易执行完成 - TX Hash: {:?}, Gas Used: {:?}, Cumulative Gas: {:?}, Status: {:?}",
+                "区块19214975交易执行完成 - TX Hash: {:?}, Gas Used: {:?}, Cumulative Gas: {:?}, Status: {:?}",
                 tx_hash,
                 gas_used,
                 self.gas_used,
@@ -375,7 +375,7 @@ where
             // 如果交易失败，打印失败原因
             if !result.is_success() {
                 tracing::error!(
-                    "区块11120010交易失败 - TX Hash: {:?}, Reason: {:?}",
+                    "区块19214975交易失败 - TX Hash: {:?}, Reason: {:?}",
                     tx_hash,
                     result
                 );
@@ -391,7 +391,7 @@ where
         });
         
         // Log regular transaction receipt for specific block
-        if self.evm.block().number.to::<u64>() == 11120010 {
+        if self.evm.block().number.to::<u64>() == 19214975 {
             tracing::error!(
                 "BAD BLOCK - Regular transaction receipt: hash={:?}, receipt={:?}",
                 tx_hash,
